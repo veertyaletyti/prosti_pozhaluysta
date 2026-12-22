@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>...</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #111;
+      color: #f3f3f3;
+    }
+    .status {
+      position: sticky;
+      top: 0;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      background: #222;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #bbb;
+    }
+    textarea {
+      width: 100%;
+      height: 75vh;
+      resize: none;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 12px;
+      background: #181818;
+      color: #f3f3f3;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="status" id="status">Запуск: 0 / 1 000 000</div>
+  <textarea id="out" readonly aria-label="Текст"></textarea>
+
+  <script>
+    const TARGET = 1_000_000;
+    const RENDER_CAP = 100_000; // безопасный потолок текста для мобильного браузера
+    const CHUNK = 5_000;
+    const PHRASE = 'прости пожалуйста\n';
+
+    const out = document.getElementById('out');
+    const status = document.getElementById('status');
+
+    let shown = 0;
+    let counted = 0;
+
+    function step() {
+      if (shown < RENDER_CAP) {
+        const n = Math.min(CHUNK, RENDER_CAP - shown);
+        out.value += PHRASE.repeat(n);
+        shown += n;
+        counted = shown;
+      } else if (counted < TARGET) {
+        // Дальше докручиваем счётчик без раздувания буфера текста
+        counted = Math.min(TARGET, counted + CHUNK * 10);
+      }
+
+      status.textContent = Выведено: ${counted.toLocaleString('ru-RU')} / ${TARGET.toLocaleString('ru-RU')};
+
+      if (counted < TARGET) {
+        requestAnimationFrame(step);
+      } else {
+        status.textContent = Готово: ${TARGET.toLocaleString('ru-RU')};
+      }
+    }
+    requestAnimationFrame(step);
+  </script>
+</body>
+</html>
